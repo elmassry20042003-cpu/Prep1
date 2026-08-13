@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي اللغة الإنجليزية - سباق السيارات والدراجات </title>
+    <style>
+        :root {
+            --egypt-red: #c8102e;
+            --egypt-white: #ffffff;
+            --egypt-black: #111111;
+            --egypt-gold: #c59b27;
+            --primary: #c8102e;
+            --primary-hover: #a00c23;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, 
+                #800a1c 0%, 
+                #c8102e 30%, 
+                #1a1a1a 30%, 
+                #2d2d2d 70%, 
+                #000000 70%, 
+                #111111 100%
+            );
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "🦅";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 25rem;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 10px;
+            z-index: 1;
+        }
+
+        .header-title h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            background: linear-gradient(to right, #ffffff, #fde047, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .teacher-badge {
+            background: rgba(197, 155, 39, 0.25);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--egypt-gold);
+            padding: 6px 24px;
+            border-radius: 20px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #fde047;
+            display: inline-block;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .glass-panel {
+            background: rgba(15, 15, 15, 0.85);
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(197, 155, 39, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            width: 100%;
+            max-width: 900px;
+            padding: 25px;
+            margin-top: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* حلبة السباق */
+        .race-track-container {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 18px;
+            padding: 20px;
+            border: 2px solid rgba(197, 155, 39, 0.4);
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.9);
+            margin-bottom: 25px;
+        }
+
+        .lane {
+            position: relative;
+            height: 80px;
+            background: linear-gradient(90deg, #1f1f1f 0%, #3a3a3a 100%);
+            margin-bottom: 15px;
+            border-radius: 14px;
+            border: 2px dashed rgba(197, 155, 39, 0.3);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .lane:last-child {
+            margin-bottom: 0;
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 15px;
+            top: 0;
+            bottom: 0;
+            width: 22px;
+            background: repeating-linear-gradient(
+                0deg,
+                #fff,
+                #fff 10px,
+                #000 10px,
+                #000 20px
+            );
+            z-index: 1;
+            box-shadow: 0 0 12px rgba(255,255,255,0.6);
+            border-left: 2px solid var(--egypt-gold);
+        }
+
+        .avatar {
+            position: absolute;
+            left: 10px;
+            font-size: 3rem;
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2;
+            filter: drop-shadow(0 8px 8px rgba(0,0,0,0.8));
+            user-select: none;
+            /* عكس اتجاه المركبات للناحية الأخرى */
+            transform: scaleX(-1);
+            display: inline-block;
+        }
+
+        .player-tag {
+            position: absolute;
+            left: 15px;
+            top: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #fde047;
+            background: rgba(0,0,0,0.6);
+            padding: 2px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(197, 155, 39, 0.4);
+        }
+
+        /* شاشة الإعداد */
+        .setup-container {
+            text-align: center;
+        }
+
+        .character-select-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .character-select-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .player-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(197, 155, 39, 0.3);
+        }
+
+        .char-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .char-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 10px 20px;
+            font-size: 2.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .char-btn div {
+            transform: scaleX(-1); /* عكس اتجاه الأيقونة داخل الأزرار أيضاً */
+            display: inline-block;
+        }
+
+        .char-btn span {
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+
+        .char-btn:hover {
+            transform: scale(1.08);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .char-btn.selected {
+            border-color: var(--egypt-gold);
+            background: rgba(197, 155, 39, 0.25);
+            box-shadow: 0 0 15px rgba(197, 155, 39, 0.5);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #c8102e, #800a1c);
+            color: white;
+            border: 2px solid var(--egypt-gold);
+            padding: 14px 45px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(200, 16, 46, 0.5);
+            margin-top: 15px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 15px 30px rgba(200, 16, 46, 0.7);
+            background: linear-gradient(135deg, #e61235, #a00c23);
+        }
+
+        /* منطقة الأسئلة */
+        .quiz-container {
+            display: none;
+            flex-direction: column;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(197, 155, 39, 0.3);
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+
+        .turn-badge {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 8px 18px;
+            border-radius: 20px;
+            background: rgba(197, 155, 39, 0.2);
+            border: 1px solid var(--egypt-gold);
+            color: #fde047;
+        }
+
+        .points-badge {
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .easy-badge { background: #10b981; color: #fff; }
+        .medium-badge { background: #f59e0b; color: #000; }
+        .hard-badge { background: #ef4444; color: #fff; }
+
+        .question-box {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-right: 6px solid var(--egypt-gold);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            direction: ltr;
+            text-align: left;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #f8fafc;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            direction: ltr;
+            transition: all 0.25s;
+            font-weight: 600;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--egypt-red);
+            border-color: var(--egypt-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(200, 16, 46, 0.5);
+        }
+
+        .feedback-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: none;
+            animation: bounceIn 0.4s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            50% { transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* شاشة الفوز */
+        .win-screen {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .win-title {
+            font-size: 2.8rem;
+            color: #fde047;
+            text-shadow: 0 0 20px rgba(250, 204, 21, 0.6);
+            margin-bottom: 15px;
+        }
+
+        .footer-credits {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #fde047;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            z-index: 1;
+        }
+    </style>
+
+<style id="site-home-style">
+.site-home-btn{
+ position:fixed;top:14px;right:14px;z-index:99999;
+ display:inline-flex;align-items:center;gap:7px;
+ padding:10px 15px;border-radius:999px;
+ background:rgba(15,23,42,.88);color:#fff;text-decoration:none;
+ font:700 14px/1.2 "Segoe UI",Tahoma,sans-serif;
+ border:1px solid rgba(255,255,255,.28);
+ box-shadow:0 8px 22px rgba(0,0,0,.22);
+ backdrop-filter:blur(8px);transition:.2s ease;
+}
+.site-home-btn:hover{transform:translateY(-2px) scale(1.02);background:#111827}
+@media(max-width:600px){
+ .site-home-btn{top:8px;right:8px;padding:8px 11px;font-size:12px}
+}
+</style>
+
+<style id="mobile-optimization">
+/* ===== Mobile optimization ===== */
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%;height:auto}
+button,input,select,textarea{max-width:100%;font:inherit}
+@media (max-width: 768px){
+  body{padding:10px!important;min-width:0!important}
+  h1{font-size:clamp(1.35rem,6vw,2rem)!important;line-height:1.3!important}
+  .credits,.teacher-badge{font-size:.95rem!important;padding:7px 12px!important}
+  .glass-panel,.setup-container,.board-container,.quiz-container{
+    max-width:100%!important;width:100%!important;
+    padding:14px!important;border-radius:16px!important
+  }
+  .game-layout{
+    width:100%!important;max-width:100%!important;
+    flex-direction:column!important;gap:12px!important
+  }
+  .board-container{order:1!important}
+  .quiz-container{order:2!important;min-height:auto!important}
+  .board{gap:5px!important}
+  .cell{height:clamp(48px,13vw,82px)!important;font-size:clamp(.72rem,3.2vw,1.05rem)!important}
+  .board-badge{font-size:.62rem!important;padding:2px 4px!important}
+  .player-token,.tokens-container{font-size:1.5rem!important}
+  .question-text{font-size:clamp(1rem,4.2vw,1.25rem)!important;line-height:1.55!important}
+  .option-btn{font-size:clamp(.9rem,3.8vw,1.05rem)!important;padding:11px 9px!important}
+  .players-info{font-size:.92rem!important;gap:8px!important;flex-wrap:wrap}
+  .turn-indicator{font-size:1rem!important;padding:9px!important}
+  .char-options,.character-select-grid{
+    flex-wrap:wrap!important;gap:10px!important
+  }
+  .char-box{width:min(42vw,140px)!important;padding:12px!important}
+  .char-emoji{font-size:3rem!important}
+  .btn-start{width:100%!important;padding:12px 18px!important}
+  .race-track-container{padding:10px!important}
+  .lane{height:clamp(58px,16vw,75px)!important}
+  .avatar{font-size:clamp(2rem,10vw,2.8rem)!important}
+  .game-header{gap:8px!important;flex-wrap:wrap}
+}
+@media (max-width: 430px){
+  body{padding:7px!important}
+  .glass-panel,.setup-container,.board-container,.quiz-container{padding:10px!important}
+  .board{gap:3px!important}
+  .cell{border-width:1px!important;border-radius:7px!important}
+  .question-text{font-size:.96rem!important}
+  .option-btn{font-size:.88rem!important}
+  .char-options{gap:7px!important}
+  .char-box{width:44vw!important}
+  .site-home-btn{top:6px!important;right:6px!important}
+}
+</style>
+</head>
+<body>
+<a class="site-home-btn" href="index.html" aria-label="العودة للرئيسية">🏠 الرئيسية</a>
+
+    <div class="header-title">
+        <h1>🏎️  سباق السيارات والدراجات النارية في الإنجليزية (PREP.1 U.6) 🏎️ </h1>
+        <div class="teacher-badge">إعداد ومتابعة: Mr. Ahmed Abdou Elmassry</div>
+    </div>
+
+    <div class="glass-panel">
+        <!-- حلبة السباق -->
+        <div class="race-track-container">
+            <div class="lane">
+                <span class="player-tag" id="tag-p1">اللاعب 1</span>
+                <div class="avatar" id="avatar1">🚗</div>
+                <div class="finish-line"></div>
+            </div>
+            <div class="lane">
+                <span class="player-tag" id="tag-p2">اللاعب 2</span>
+                <div class="avatar" id="avatar2">🏍️</div>
+                <div class="finish-line"></div>
+            </div>
+        </div>
+
+        <!-- شاشة الإعداد واختيار المركبة -->
+        <div class="setup-container" id="setup-box">
+            <h2>اختيار المركبة (Car / Motorbike) ونظام النقاط</h2>
+            
+            <div class="character-select-grid">
+                <div class="player-card">
+                    <h3>اللاعب 1</h3>
+                    <p>اختر مركبتك:</p>
+                    <div class="char-options">
+                        <button class="char-btn selected" onclick="selectChar(1, '🚗')">
+                            <div>🚗</div>
+                            <span>Car</span>
+                        </button>
+                        <button class="char-btn" onclick="selectChar(1, '🏍️')">
+                            <div>🏍️</div>
+                            <span>Motorbike</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="player-card">
+                    <h3>اللاعب 2</h3>
+                    <p>اختر مركبتك:</p>
+                    <div class="char-options">
+                        <button class="char-btn" onclick="selectChar(2, '🚗')">
+                            <div>🚗</div>
+                            <span>Car</span>
+                        </button>
+                        <button class="char-btn selected" onclick="selectChar(2, '🏍️')">
+                            <div>🏍️</div>
+                            <span>Motorbike</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: right; margin-bottom: 15px; border: 1px solid rgba(197,155,39,0.2);">
+                <p style="margin: 5px 0;">🟢 <strong>سؤال سهل (درجة واحدة):</strong> الصحيح تقدم <span style="color:#10b981">خطوة (+1)</span>، الخاطئ تراجع <span style="color:#ef4444">خطوة (-1)</span>.</p>
+                <p style="margin: 5px 0;">🟡 <strong>سؤال متوسط (درجتان):</strong> الصحيح تقدم <span style="color:#f59e0b">خطوتين (+2)</span>، الخاطئ تراجع <span style="color:#ef4444">خطوتين (-2)</span>.</p>
+                <p style="margin: 5px 0;">🔴 <strong>سؤال صعب (3 درجات):</strong> الصحيح تقدم <span style="color:#ef4444">3 خطوات (+3)</span>، الخاطئ تراجع <span style="color:#ef4444">3 خطوات (-3)</span>.</p>
+            </div>
+
+            <button class="btn-start" onclick="startGame()">ابدأ السباق الآن! 🏁</button>
+        </div>
+
+        <!-- منطقة الأسئلة -->
+        <div class="quiz-container" id="quiz-box">
+            <div class="game-header">
+                <div class="turn-badge" id="turn-indicator">دور: اللاعب 1</div>
+                <div id="difficulty-badge" class="points-badge easy-badge">سهل (درجة واحدة)</div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="question-text">Loading question...</div>
+            </div>
+
+            <div class="options-grid" id="options-grid"></div>
+
+            <div class="feedback-box" id="feedback-box"></div>
+        </div>
+
+        <!-- شاشة الفوز -->
+        <div class="win-screen" id="win-box">
+            <div class="win-title">🎉 🏆 مبروك الفوز! 🏆 🎉</div>
+            <h2 id="winner-text"></h2>
+            <p style="font-size: 1.2rem; color: #cbd5e1;">أداء استثنائي وطيران نحو خط النهاية!</p>
+            <button class="btn-start" onclick="resetGame()">إعادة السباق 🔄</button>
+        </div>
+    </div>
+
+    <div class="footer-credits">
+        مع أطيب تحيات Mr. Ahmed Abdou Elmassry
+    </div>
+
+    <script>
+        const questionsPool = [
+            { id: 1, q: "1. A ... citizen cares about the whole world.", options: ["a. global", "b. local", "c. small", "d. bad"], correct: 0, diff: "easy", pts: 1 },
+            { id: 2, q: "2. To ... is to work for free to help others.", options: ["a. sell", "b. buy", "c. volunteer", "d. play"], correct: 2, diff: "easy", pts: 1 },
+            { id: 3, q: "3. It is our ... to keep the school clean.", options: ["a. duty", "b. toy", "c. food", "d. fun"], correct: 0, diff: "easy", pts: 1 },
+            { id: 4, q: "4. ... means treating everyone equally.", options: ["a. Unfair", "b. Fair", "c. Bad", "d. Sad"], correct: 1, diff: "medium", pts: 2 },
+            { id: 5, q: "5. We must ... electricity and water.", options: ["a. save", "b. waste", "c. lose", "d. throw"], correct: 0, diff: "easy", pts: 1 },
+            { id: 6, q: "6. Plastic bottles can be ... again.", options: ["a. wasted", "b. reusable", "c. broken", "d. bad"], correct: 1, diff: "medium", pts: 2 },
+            { id: 7, q: "7. Don't throw ... on the ground.", options: ["a. rubbish", "b. trees", "c. plants", "d. flowers"], correct: 0, diff: "easy", pts: 1 },
+            { id: 8, q: "8. We should ... people to do good.", options: ["a. discourage", "b. encourage", "c. stop", "d. hurt"], correct: 1, diff: "medium", pts: 2 },
+            { id: 9, q: "9. ... connects people from different places.", options: ["a. Diversity", "b. Wall", "c. Hate", "d. War"], correct: 0, diff: "medium", pts: 2 },
+            { id: 10, q: "10. Pollution puts sea life in ...", options: ["a. danger", "b. safety", "c. fun", "d. joy"], correct: 0, diff: "easy", pts: 1 },
+            { id: 11, q: "11. We must respect other ... and traditions.", options: ["a. cultures", "b. cars", "c. pens", "d. bags"], correct: 0, diff: "easy", pts: 1 },
+            { id: 12, q: "12. To ... means to make something smaller.", options: ["a. reduce", "b. increase", "c. grow", "d. add"], correct: 0, diff: "easy", pts: 1 },
+            { id: 13, q: "13. Wear ... to protect your hands.", options: ["a. socks", "b. gloves", "c. hats", "d. shoes"], correct: 1, diff: "easy", pts: 1 },
+            { id: 14, q: "14. We should ... in the beach clean-up.", options: ["a. participate", "b. sleep", "c. eat", "d. run"], correct: 0, diff: "medium", pts: 2 },
+            { id: 15, q: "15. The ... is the world around us.", options: ["a. house", "b. environment", "c. room", "d. box"], correct: 1, diff: "easy", pts: 1 },
+            { id: 16, q: "16. Small actions can make a big ...", options: ["a. difference", "b. mess", "c. noise", "d. problem"], correct: 0, diff: "easy", pts: 1 },
+            { id: 17, q: "17. A ... is a sign that means something.", options: ["a. symbol", "b. letter", "c. word", "d. pen"], correct: 0, diff: "medium", pts: 2 },
+            { id: 18, q: "18. Start your post with a ... intro.", options: ["a. boring", "b. catchy", "c. sad", "d. bad"], correct: 1, diff: "medium", pts: 2 },
+            { id: 19, q: "19. \"Unkind\" is the opposite of ...", options: ["a. kind", "b. bad", "c. cruel", "d. hard"], correct: 0, diff: "easy", pts: 1 },
+            { id: 20, q: "20. Sea animals are living ...", options: ["a. creatures", "b. things", "c. toys", "d. rocks"], correct: 0, diff: "easy", pts: 1 },
+            { id: 21, q: "21. \"Global\" is the opposite of ...", options: ["a. local", "b. world", "c. big", "d. wide"], correct: 0, diff: "easy", pts: 1 },
+            { id: 22, q: "22. \"Protect\" is similar to ...", options: ["a. save", "b. kill", "c. hurt", "d. waste"], correct: 0, diff: "easy", pts: 1 },
+            { id: 23, q: "23. Suffix \"-tion\" makes \"pollute\" a ...", options: ["a. noun", "b. verb", "c. adj", "d. adv"], correct: 0, diff: "medium", pts: 2 },
+            { id: 24, q: "24. Prefix \"re-\" in \"reusable\" means ...", options: ["a. again", "b. not", "c. before", "d. after"], correct: 0, diff: "easy", pts: 1 },
+            { id: 25, q: "25. \"Necessary\" means ...", options: ["a. important", "b. useless", "c. bad", "d. old"], correct: 0, diff: "easy", pts: 1 },
+            { id: 26, q: "26. \"Waste\" is the opposite of ...", options: ["a. keep/save", "b. lose", "c. spend", "d. throw"], correct: 0, diff: "easy", pts: 1 },
+            { id: 27, q: "27. \"Fair\" is a synonym for ...", options: ["a. just", "b. bad", "c. unjust", "d. wrong"], correct: 0, diff: "medium", pts: 2 },
+            { id: 28, q: "28. Suffix \"-ship\" in \"citizenship\" makes a ...", options: ["a. noun", "b. verb", "c. adj", "d. pro"], correct: 0, diff: "medium", pts: 2 },
+            { id: 29, q: "29. \"Close\" is a synonym for ...", options: ["a. near", "b. far", "c. away", "d. long"], correct: 0, diff: "easy", pts: 1 },
+            { id: 30, q: "30. Prefix \"dis-\" in \"discourage\" means ...", options: ["a. not", "b. again", "c. very", "d. full"], correct: 0, diff: "medium", pts: 2 },
+            { id: 31, q: "31. You ... throw rubbish in the bin.", options: ["a. must", "b. mustn't", "c. can't", "d. don't"], correct: 0, diff: "easy", pts: 1 },
+            { id: 32, q: "32. We ... waste water; it's bad.", options: ["a. mustn't", "b. must", "c. do", "d. will"], correct: 0, diff: "easy", pts: 1 },
+            { id: 33, q: "33. Students ... listen to their teachers.", options: ["a. must", "b. mustn't", "c. shouldn't", "d. can't"], correct: 0, diff: "easy", pts: 1 },
+            { id: 34, q: "34. You ... run in the classroom.", options: ["a. mustn't", "b. must", "c. should", "d. do"], correct: 0, diff: "easy", pts: 1 },
+            { id: 35, q: "35. ... I park here? - No, it's not allowed.", options: ["a. Must", "b. Will", "c. Do", "d. Have"], correct: 0, diff: "medium", pts: 2 },
+            { id: 36, q: "36. We ... protect our environment.", options: ["a. must", "b. mustn't", "c. aren't", "d. don't"], correct: 0, diff: "easy", pts: 1 },
+            { id: 37, q: "37. He was tired ... he went to bed.", options: ["a. so", "b. but", "c. because", "d. although"], correct: 0, diff: "easy", pts: 1 },
+            { id: 38, q: "38. I like tea ... I don't like coffee.", options: ["a. but", "b. so", "c. because", "d. or"], correct: 0, diff: "easy", pts: 1 },
+            { id: 39, q: "39. She studied hard ... she passed.", options: ["a. so", "b. but", "c. because", "d. if"], correct: 0, diff: "medium", pts: 2 },
+            { id: 40, q: "40. He went to school ... he was sick.", options: ["a. although", "b. so", "c. because", "d. and"], correct: 0, diff: "hard", pts: 3 },
+            { id: 41, q: "41. We stayed home ... it was raining.", options: ["a. because", "b. so", "c. but", "d. although"], correct: 0, diff: "medium", pts: 2 },
+            { id: 42, q: "42. ... it was hot, we played football.", options: ["a. Although", "b. So", "c. Because", "d. But"], correct: 0, diff: "hard", pts: 3 },
+            { id: 43, q: "43. You ... be late for school.", options: ["a. mustn't", "b. must", "c. do", "d. will"], correct: 0, diff: "easy", pts: 1 },
+            { id: 44, q: "44. I was hungry ... I made a sandwich.", options: ["a. so", "b. because", "c. although", "d. but"], correct: 0, diff: "medium", pts: 2 },
+            { id: 45, q: "45. You ... help your parents at home.", options: ["a. must", "b. mustn't", "c. don't", "d. can't"], correct: 0, diff: "easy", pts: 1 },
+            { id: 46, q: "46. What ... we do to save the planet?", options: ["a. must", "b. mustn't", "c. are", "d. were"], correct: 0, diff: "medium", pts: 2 },
+            { id: 47, q: "47. She is clever ... she is lazy.", options: ["a. but", "b. so", "c. because", "d. and"], correct: 0, diff: "medium", pts: 2 },
+            { id: 48, q: "48. He didn't buy the car ... it was expensive.", options: ["a. because", "b. so", "c. but", "d. although"], correct: 0, diff: "medium", pts: 2 },
+            { id: 49, q: "49. You ... touch the fire.", options: ["a. mustn't", "b. must", "c. should", "d. can"], correct: 0, diff: "easy", pts: 1 },
+            { id: 50, q: "50. ... I helped him, he wasn't happy.", options: ["a. Although", "b. Because", "c. So", "d. But"], correct: 0, diff: "hard", pts: 3 }
+        ];
+
+        let p1Char = "🚗";
+        let p2Char = "🏍️";
+        let playerPositions = [0, 0];
+        const totalStepsToWin = 20;
+        let currentPlayer = 0;
+        let currentQuestion = {};
+        let availableQuestions = [];
+
+        function selectChar(player, char) {
+            if (player === 1) {
+                p1Char = char;
+                const btns = document.querySelectorAll('.player-card:nth-child(1) .char-btn');
+                btns[0].classList.toggle('selected', char === '🚗');
+                btns[1].classList.toggle('selected', char === '🏍️');
+            } else {
+                p2Char = char;
+                const btns = document.querySelectorAll('.player-card:nth-child(2) .char-btn');
+                btns[0].classList.toggle('selected', char === '🚗');
+                btns[1].classList.toggle('selected', char === '🏍️');
+            }
+            document.getElementById('avatar1').innerText = p1Char;
+            document.getElementById('avatar2').innerText = p2Char;
+        }
+
+        function startGame() {
+            availableQuestions = [...questionsPool];
+            document.getElementById('setup-box').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'flex';
+            updateTrack();
+            loadQuestion();
+        }
+
+        function updateTrack() {
+            const maxTrackWidth = 85;
+            
+            const p1Percent = Math.min((playerPositions[0] / totalStepsToWin) * maxTrackWidth, maxTrackWidth);
+            const p2Percent = Math.min((playerPositions[1] / totalStepsToWin) * maxTrackWidth, maxTrackWidth);
+
+            document.getElementById('avatar1').style.left = `calc(${p1Percent}% + 10px)`;
+            document.getElementById('avatar2').style.left = `calc(${p2Percent}% + 10px)`;
+
+            const turnIndicator = document.getElementById('turn-indicator');
+            const activeChar = currentPlayer === 0 ? p1Char : p2Char;
+            const nameLabel = activeChar === '🚗' ? 'السيارة (Car)' : 'الدراجة النارية (Motorbike)';
+            turnIndicator.innerText = `دور: اللاعب ${currentPlayer + 1} (${activeChar} ${nameLabel})`;
+        }
+
+        function loadQuestion() {
+            if (availableQuestions.length === 0) {
+                availableQuestions = [...questionsPool];
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            currentQuestion = availableQuestions[randomIndex];
+            availableQuestions.splice(randomIndex, 1);
+
+            const diffBadge = document.getElementById('difficulty-badge');
+            if (currentQuestion.diff === 'easy') {
+                diffBadge.className = "points-badge easy-badge";
+                diffBadge.innerText = "سهل (درجة واحدة / +1)";
+            } else if (currentQuestion.diff === 'medium') {
+                diffBadge.className = "points-badge medium-badge";
+                diffBadge.innerText = "متوسط (درجتان / +2)";
+            } else {
+                diffBadge.className = "points-badge hard-badge";
+                diffBadge.innerText = "صعب (3 درجات / +3)";
+            }
+
+            document.getElementById('question-text').innerText = currentQuestion.q;
+
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+
+            currentQuestion.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optionsGrid.appendChild(btn);
+            });
+
+            document.getElementById('feedback-box').style.display = 'none';
+        }
+
+        function checkAnswer(selectedIndex) {
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.style.display = 'block';
+
+            document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+            const steps = currentQuestion.pts;
+            const activeChar = currentPlayer === 0 ? p1Char : p2Char;
+
+            if (selectedIndex === currentQuestion.correct) {
+                playerPositions[currentPlayer] += steps;
+                feedbackBox.style.background = "rgba(16, 185, 129, 0.25)";
+                feedbackBox.style.border = "1px solid var(--success)";
+                feedbackBox.style.color = "#a7f3d0";
+                feedbackBox.innerText = `إجابة صحيحة يا ${activeChar}! انطلقت ${steps} ${steps === 1 ? 'خطوة' : 'خطوات'}. 🚀`;
+            } else {
+                playerPositions[currentPlayer] = Math.max(0, playerPositions[currentPlayer] - steps);
+                feedbackBox.style.background = "rgba(239, 68, 68, 0.25)";
+                feedbackBox.style.border = "1px solid var(--danger)";
+                feedbackBox.style.color = "#fecaca";
+                const correctOpt = currentQuestion.options[currentQuestion.correct];
+                feedbackBox.innerText = `إجابة خاطئة! الإجابة الصحيحة هي (${correctOpt}). تراجعت ${steps} ${steps === 1 ? 'خطوة' : 'خطوات'}. 😅`;
+            }
+
+            updateTrack();
+
+            if (playerPositions[currentPlayer] >= totalStepsToWin) {
+                setTimeout(showWinScreen, 1500);
+                return;
+            }
+
+            currentPlayer = currentPlayer === 0 ? 1 : 0;
+
+            setTimeout(() => {
+                updateTrack();
+                loadQuestion();
+            }, 2300);
+        }
+
+        function showWinScreen() {
+            document.getElementById('quiz-box').style.display = 'none';
+            document.getElementById('win-box').style.display = 'block';
+            const winnerChar = currentPlayer === 0 ? p1Char : p2Char;
+            const nameLabel = winnerChar === '🚗' ? 'السيارة (Car)' : 'الدراجة النارية (Motorbike)';
+            document.getElementById('winner-text').innerText = `الفائز هو: اللاعب ${currentPlayer + 1} (${winnerChar} ${nameLabel})`;
+        }
+
+        function resetGame() {
+            playerPositions = [0, 0];
+            currentPlayer = 0;
+            document.getElementById('win-box').style.display = 'none';
+            document.getElementById('setup-box').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

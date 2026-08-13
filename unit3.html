@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة السلم والثعبان - Mr. Ahmed Abdou Elmassry</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --ladder-bg: #ecfdf5;
+            --ladder-border: #059669;
+            --snake-bg: #fef2f2;
+            --snake-border: #dc2626;
+            --cat-color: #f97316;
+            --mouse-color: #8b5cf6;
+        }
+
+        /* خلفية فائقة الحيوية مع تدرجات متحركة وعناصر مشعة */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #ff3366, #ba265d, #4f46e5, #06b6d4, #10b981, #f59e0b);
+            background-size: 500% 500%;
+            animation: gradientAnimation 10s ease infinite;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* كرات خلفية مضيئة متحرّكة لزيادة الحيوية */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            opacity: 0.7;
+            animation: floatOrb 6s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        .orb-1 {
+            width: 350px;
+            height: 350px;
+            background: #ff007f;
+            top: 2%;
+            left: 2%;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: #00f0ff;
+            bottom: 2%;
+            right: 2%;
+            animation-delay: -3s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: #ffeb3b;
+            top: 40%;
+            left: 45%;
+            animation-delay: -1.5s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -40px) scale(1.15); }
+        }
+
+        h1 {
+            color: #ffffff;
+            margin-bottom: 5px;
+            text-align: center;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            font-size: 2.4rem;
+            z-index: 1;
+            font-weight: 800;
+        }
+
+        .credits {
+            font-size: 1.3rem;
+            color: #ffffff;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            padding: 10px 30px;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* تأثير الزجاج الكريستالي اللامع Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            z-index: 1;
+        }
+
+        /* شاشة اختيار الشخصيات */
+        .setup-container {
+            padding: 40px;
+            text-align: center;
+            max-width: 520px;
+            width: 100%;
+            margin-top: 20px;
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3); }
+            100% { box-shadow: 0 15px 45px rgba(255, 255, 255, 0.7); }
+        }
+
+        .char-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .char-box {
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+            border: 3px solid #cbd5e1;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 140px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+
+        .char-box:hover {
+            transform: translateY(-10px) scale(1.08);
+            box-shadow: 0 15px 30px rgba(79, 70, 229, 0.35);
+        }
+
+        .char-box.cat-box:hover { border-color: var(--cat-color); }
+        .char-box.mouse-box:hover { border-color: var(--mouse-color); }
+
+        .char-emoji {
+            font-size: 4.2rem;
+            display: block;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+        }
+
+        /* واجهة اللعبة الأساسية */
+        .game-layout {
+            display: none;
+            flex-direction: row-reverse;
+            gap: 25px;
+            max-width: 1200px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .board-container {
+            flex: 1.3;
+            padding: 20px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            transform: scaleY(-1);
+        }
+
+        .cell {
+            height: 95px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 5px;
+            font-weight: bold;
+            font-size: 1.25rem;
+            position: relative;
+            color: var(--dark);
+            transform: scaleY(-1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .cell:hover {
+            transform: scaleY(-1) translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        /* تمييز السلالم والثعابين */
+        .cell.has-ladder { 
+            background-color: var(--ladder-bg) !important; 
+            border: 3px solid var(--ladder-border) !important;
+            box-shadow: inset 0 0 15px rgba(5, 150, 105, 0.2);
+        }
+        .cell.has-snake { 
+            background-color: var(--snake-bg) !important; 
+            border: 3px solid var(--snake-border) !important;
+            box-shadow: inset 0 0 15px rgba(220, 38, 38, 0.2);
+        }
+
+        .board-badge {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: white;
+            margin-top: 2px;
+            margin-bottom: auto;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+        .badge-ladder { background: linear-gradient(135deg, #10b981, #059669); }
+        .badge-snake { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .tokens-container {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            height: 45px;
+            width: 100%;
+        }
+
+        .player-token {
+            font-size: 2.4rem;
+            animation: bounce 0.6s infinite alternate;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
+        }
+
+        /* منطقة الأسئلة */
+        .quiz-container {
+            flex: 1;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 520px;
+        }
+
+        .status-bar {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .players-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .turn-indicator {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            padding: 12px;
+            border-radius: 14px;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.95rem;
+            margin-top: 12px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+        }
+
+        .easy { background: linear-gradient(135deg, #10b981, #059669); }
+        .medium { background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; }
+        .hard { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .question-text {
+            font-size: 1.35rem;
+            color: var(--dark);
+            margin: 20px 0;
+            text-align: left;
+            direction: ltr;
+            line-height: 1.6;
+            font-weight: 700;
+            background: rgba(241, 245, 249, 0.9);
+            padding: 18px;
+            border-radius: 14px;
+            border-left: 6px solid var(--primary);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid var(--primary-light);
+            color: var(--dark);
+            padding: 14px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.15rem;
+            text-align: left;
+            direction: ltr;
+            transition: all 0.25s ease;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+            font-weight: 600;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--primary);
+            color: white;
+            transform: translateX(6px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.15rem;
+            display: none;
+            line-height: 1.5;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .win-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        .win-screen h2 { color: var(--success); font-size: 2.8rem; text-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .footer-credits { font-size: 1rem; color: #ffffff; font-weight: bold; margin-top: 25px; text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,0.4); z-index: 1; }
+
+        @media (max-width: 768px) {
+            .game-layout { flex-direction: column-reverse; }
+        }
+    </style>
+
+<style id="site-home-style">
+.site-home-btn{
+ position:fixed;top:14px;right:14px;z-index:99999;
+ display:inline-flex;align-items:center;gap:7px;
+ padding:10px 15px;border-radius:999px;
+ background:rgba(15,23,42,.88);color:#fff;text-decoration:none;
+ font:700 14px/1.2 "Segoe UI",Tahoma,sans-serif;
+ border:1px solid rgba(255,255,255,.28);
+ box-shadow:0 8px 22px rgba(0,0,0,.22);
+ backdrop-filter:blur(8px);transition:.2s ease;
+}
+.site-home-btn:hover{transform:translateY(-2px) scale(1.02);background:#111827}
+@media(max-width:600px){
+ .site-home-btn{top:8px;right:8px;padding:8px 11px;font-size:12px}
+}
+</style>
+
+<style id="mobile-optimization">
+/* ===== Mobile optimization ===== */
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%;height:auto}
+button,input,select,textarea{max-width:100%;font:inherit}
+@media (max-width: 768px){
+  body{padding:10px!important;min-width:0!important}
+  h1{font-size:clamp(1.35rem,6vw,2rem)!important;line-height:1.3!important}
+  .credits,.teacher-badge{font-size:.95rem!important;padding:7px 12px!important}
+  .glass-panel,.setup-container,.board-container,.quiz-container{
+    max-width:100%!important;width:100%!important;
+    padding:14px!important;border-radius:16px!important
+  }
+  .game-layout{
+    width:100%!important;max-width:100%!important;
+    flex-direction:column!important;gap:12px!important
+  }
+  .board-container{order:1!important}
+  .quiz-container{order:2!important;min-height:auto!important}
+  .board{gap:5px!important}
+  .cell{height:clamp(48px,13vw,82px)!important;font-size:clamp(.72rem,3.2vw,1.05rem)!important}
+  .board-badge{font-size:.62rem!important;padding:2px 4px!important}
+  .player-token,.tokens-container{font-size:1.5rem!important}
+  .question-text{font-size:clamp(1rem,4.2vw,1.25rem)!important;line-height:1.55!important}
+  .option-btn{font-size:clamp(.9rem,3.8vw,1.05rem)!important;padding:11px 9px!important}
+  .players-info{font-size:.92rem!important;gap:8px!important;flex-wrap:wrap}
+  .turn-indicator{font-size:1rem!important;padding:9px!important}
+  .char-options,.character-select-grid{
+    flex-wrap:wrap!important;gap:10px!important
+  }
+  .char-box{width:min(42vw,140px)!important;padding:12px!important}
+  .char-emoji{font-size:3rem!important}
+  .btn-start{width:100%!important;padding:12px 18px!important}
+  .race-track-container{padding:10px!important}
+  .lane{height:clamp(58px,16vw,75px)!important}
+  .avatar{font-size:clamp(2rem,10vw,2.8rem)!important}
+  .game-header{gap:8px!important;flex-wrap:wrap}
+}
+@media (max-width: 430px){
+  body{padding:7px!important}
+  .glass-panel,.setup-container,.board-container,.quiz-container{padding:10px!important}
+  .board{gap:3px!important}
+  .cell{border-width:1px!important;border-radius:7px!important}
+  .question-text{font-size:.96rem!important}
+  .option-btn{font-size:.88rem!important}
+  .char-options{gap:7px!important}
+  .char-box{width:44vw!important}
+  .site-home-btn{top:6px!important;right:6px!important}
+}
+</style>
+</head>
+<body>
+<a class="site-home-btn" href="index.html" aria-label="العودة للرئيسية">🏠 الرئيسية</a>
+
+    <!-- الكرات المضيئة المتحركة لخلفية حيوية -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <h1>🎲 PREP.1 U.3 لعبة السلم والثعبان التفاعلية</h1>
+    <div class="credits">مع تحيات Mr. Ahmed Abdou Elmassry</div>
+
+    <!-- 1. شاشة بداية اللعبة واختيار من يبدأ -->
+    <div class="setup-container glass-panel" id="setup-box">
+        <h2 style="font-size: 1.8rem; color: var(--dark); margin-bottom: 10px;">اختر من يبدأ باللعب أولاً 🐱🐭</h2>
+        <div class="char-options">
+            <div class="char-box cat-box" onclick="startGame('Cat', 'Mouse')">
+                <span class="char-emoji">🐱</span>
+                <strong style="color: var(--cat-color); font-size: 1.3rem;">Cat</strong>
+            </div>
+            <div class="char-box mouse-box" onclick="startGame('Mouse', 'Cat')">
+                <span class="char-emoji">🐭</span>
+                <strong style="color: var(--mouse-color); font-size: 1.3rem;">Mouse</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ساحة اللعبة الأساسية -->
+    <div class="game-layout" id="game-layout">
+        <div class="board-container glass-panel">
+            <div class="board" id="board"></div>
+        </div>
+
+        <div class="quiz-container glass-panel" id="quiz-box">
+            <div>
+                <div class="status-bar">
+                    <div class="players-info">
+                        <div style="color: var(--cat-color)">🐱 Cat: المربع <span id="p1-square">1</span></div>
+                        <div style="color: var(--mouse-color)">🐭 Mouse: المربع <span id="p2-square">1</span></div>
+                    </div>
+                    <div class="turn-indicator" id="turn-title">دور: Cat 🐱</div>
+                    <div id="difficulty-area"></div>
+                </div>
+                <div class="question-text" id="question-text">جاري تحميل السؤال...</div>
+                <div class="options-list" id="options-list"></div>
+            </div>
+            <div class="feedback" id="feedback-box"></div>
+        </div>
+    </div>
+
+    <!-- 3. شاشة الفوز -->
+    <div class="quiz-container glass-panel win-screen" id="win-box">
+        <h2>🎉 مبروك الفوز! 🎉</h2>
+        <p id="winner-text" style="font-size: 2rem; font-weight: bold; margin: 20px 0;"></p>
+        <p style="color: var(--dark); font-size: 1.25rem; font-weight: bold; line-height: 1.6;">تهانينا على التفوق والوصول للنهاية بإتقان مفردات وقواعد اللغة الإنجليزية!</p>
+        <hr style="border: 1px solid rgba(0,0,0,0.1); margin: 25px 0;">
+        <div style="font-size: 1.5rem; font-weight: bold; color: #6d28d9;">مع تحيات Mr. Ahmed Abdou Elmassry</div>
+        <button class="option-btn" style="text-align:center; margin-top:25px; width:220px; align-self:center; background: var(--primary); color: white; font-weight: bold; font-size: 1.2rem;" onclick="resetGame()">اللعب من جديد 🔄</button>
+    </div>
+
+    <div class="footer-credits">جميع الحقوق محفوظة لـ Mr. Ahmed Abdou Elmassry © 2026</div>
+
+    <script>
+        const ladders = { 3: 11, 8: 18, 17: 26 };
+        const snakes = { 14: 4, 22: 12, 28: 16 };
+
+        // مجموعة الأسئلة الخمسين المستخرجة بدقة متناهية من الصورة
+        const questionsPool = [
+            { q: "1. A ... is someone you admire and want to be like.", options: ["a. role model", "b. terrorist", "c. victim", "d. fan"], correct: 0, difficulty: "easy" },
+            { q: "2. Samira Moussa wanted to use ... for peace.", options: ["a. war", "b. nuclear", "c. atomic", "d. cars"], correct: 2, difficulty: "medium" },
+            { q: "3. Dr. Ghoniem helps people with ... diseases.", options: ["a. heart", "b. kidney", "c. brain", "d. eye"], correct: 1, difficulty: "easy" },
+            { q: "4. Gamal Hemdan was a famous ...", options: ["a. doctor", "b. geographer", "c. vet", "d. pilot"], correct: 1, difficulty: "easy" },
+            { q: "5. To ... means to motivate or encourage.", options: ["a. inspire", "b. hate", "c. stop", "d. kill"], correct: 0, difficulty: "medium" },
+            { q: "6. A ... is a person who does great things.", options: ["a. coward", "b. hero", "c. lazy", "d. bad"], correct: 1, difficulty: "easy" },
+            { q: "7. ... means not giving up easily.", options: ["a. Lazy", "b. Determined", "c. Sad", "d. Weak"], correct: 1, difficulty: "medium" },
+            { q: "8. An ... is success in reaching a goal.", options: ["a. accident", "b. achievement", "c. error", "d. end"], correct: 1, difficulty: "medium" },
+            { q: "9. Dr. Hemdan wrote \"The ... of Egypt\".", options: ["a. Body", "b. Personality", "c. Face", "d. Hand"], correct: 1, difficulty: "hard" },
+            { q: "10. Ahmed El-Mansy fought against ...", options: ["a. terrorists", "b. doctors", "c. teachers", "d. farmers"], correct: 0, difficulty: "easy" },
+            { q: "11. Samira Moussa died in a car ...", options: ["a. park", "b. accident", "c. race", "d. stop"], correct: 1, difficulty: "easy" },
+            { q: "12. Dr. Ghoniem started a kidney ... center.", options: ["a. transplant", "b. plant", "c. farm", "d. food"], correct: 0, difficulty: "hard" },
+            { q: "13. A ... studies maps and land.", options: ["a. writer", "b. geographer", "c. singer", "d. cook"], correct: 1, difficulty: "easy" },
+            { q: "14. ... helps us know about countries.", options: ["a. Geography", "b. Math", "c. Art", "d. Sport"], correct: 0, difficulty: "easy" },
+            { q: "15. Samira got her ... in atomic radiation.", options: ["a. PhD", "b. car", "c. pen", "d. bag"], correct: 0, difficulty: "medium" },
+            { q: "16. We should show ... to our teachers.", options: ["a. respect", "b. anger", "c. hate", "d. noise"], correct: 0, difficulty: "easy" },
+            { q: "17. The ... protects our country.", options: ["a. army", "b. farm", "c. school", "d. zoo"], correct: 0, difficulty: "easy" },
+            { q: "18. He won an ... for his great work.", options: ["a. award", "b. word", "c. wood", "d. wind"], correct: 0, difficulty: "easy" },
+            { q: "19. Dr. Hemdan was a deep ...", options: ["a. singer", "b. thinker", "c. driver", "d. runner"], correct: 1, difficulty: "medium" },
+            { q: "20. Helping the ... makes you a good person.", options: ["a. community", "b. self", "c. toys", "d. pets"], correct: 0, difficulty: "easy" },
+            { q: "21. \"Brave\" is the opposite of ...", options: ["a. strong", "b. cowardly", "c. fast", "d. happy"], correct: 1, difficulty: "medium" },
+            { q: "22. \"Famous\" has the same meaning as ...", options: ["a. unknown", "b. well-known", "c. new", "d. bad"], correct: 1, difficulty: "medium" },
+            { q: "23. The suffix ... makes \"achievement\" a noun.", options: ["a. -ment", "b. -tion", "c. -ness", "d. -er"], correct: 0, difficulty: "hard" },
+            { q: "24. The prefix \"un-\" in \"unhappy\" means ...", options: ["a. very", "b. not", "c. re", "d. pro"], correct: 1, difficulty: "medium" },
+            { q: "25. \"Powerful\" means very ...", options: ["a. weak", "b. strong", "c. small", "d. sad"], correct: 1, difficulty: "easy" },
+            { q: "26. We add ... to \"art\" to make a job.", options: ["a. -ist", "b. -ment", "c. -ness", "d. -ful"], correct: 0, difficulty: "hard" },
+            { q: "27. \"Dislike\" is the opposite of ...", options: ["a. hate", "b. like", "c. love", "d. enjoy"], correct: 1, difficulty: "easy" },
+            { q: "28. \"Kindness\" is a/an ...", options: ["a. noun", "b. verb", "c. adj", "d. adv"], correct: 0, difficulty: "hard" },
+            { q: "29. Opposite of \"patient\" (sick) is ...", options: ["a. ill", "b. healthy", "c. tired", "d. sad"], correct: 1, difficulty: "medium" },
+            { q: "30. \"Develop\" is similar to ...", options: ["a. improve", "b. destroy", "c. stop", "d. kill"], correct: 0, difficulty: "medium" },
+            { q: "31. Samira Moussa ... born in 1917.", options: ["a. is", "b. are", "c. was", "d. were"], correct: 2, difficulty: "easy" },
+            { q: "32. We ... to the park yesterday.", options: ["a. go", "b. goes", "c. went", "d. going"], correct: 2, difficulty: "easy" },
+            { q: "33. ... you watch the match last night?", options: ["a. Do", "b. Did", "c. Does", "d. Were"], correct: 1, difficulty: "easy" },
+            { q: "34. He ... study hard for the exam.", options: ["a. didn't", "b. doesn't", "c. don't", "d. isn't"], correct: 0, difficulty: "medium" },
+            { q: "35. When ... she die?", options: ["a. does", "b. is", "c. did", "d. was"], correct: 2, difficulty: "medium" },
+            { q: "36. They ... happy about the award.", options: ["a. was", "b. were", "c. did", "d. do"], correct: 1, difficulty: "easy" },
+            { q: "37. Dr. Hemdan ... many awards.", options: ["a. win", "b. wins", "c. won", "d. winning"], correct: 2, difficulty: "easy" },
+            { q: "38. I ... my uncle a week ago.", options: ["a. visit", "b. visited", "c. visits", "d. visiting"], correct: 1, difficulty: "easy" },
+            { q: "39. Where ... you born?", options: ["a. was", "b. were", "c. did", "d. do"], correct: 1, difficulty: "easy" },
+            { q: "40. She ... get good marks last term.", options: ["a. didn't", "b. don't", "c. wasn't", "d. isn't"], correct: 0, difficulty: "medium" },
+            { q: "41. Ahmed Zewail ... a scientist.", options: ["a. is", "b. was", "c. were", "d. be"], correct: 1, difficulty: "easy" },
+            { q: "42. ... he play football yesterday?", options: ["a. Did", "b. Do", "c. Was", "d. Is"], correct: 0, difficulty: "easy" },
+            { q: "43. Yes, he ... (Short answer)", options: ["a. do", "b. did", "c. does", "d. was"], correct: 1, difficulty: "easy" },
+            { q: "44. He ... his leg last week.", options: ["a. break", "b. breaks", "c. broke", "d. breaking"], correct: 2, difficulty: "medium" },
+            { q: "45. They ... at school yesterday.", options: ["a. aren't", "b. weren't", "c. didn't", "d. don't"], correct: 1, difficulty: "medium" },
+            { q: "46. What ... you do last Friday?", options: ["a. did", "b. do", "c. were", "d. was"], correct: 0, difficulty: "easy" },
+            { q: "47. I ... a nice book two days ago.", options: ["a. read", "b. reads", "c. reading", "d. to read"], correct: 0, difficulty: "medium" },
+            { q: "48. She ... write the email.", options: ["a. didn't", "b. wasn't", "c. weren't", "d. isn't"], correct: 0, difficulty: "medium" },
+            { q: "49. The ancient Egyptians ... the pyramids.", options: ["a. build", "b. built", "c. building", "d. builds"], correct: 1, difficulty: "easy" },
+            { q: "50. He ... biology at university.", options: ["a. study", "b. studies", "c. studied", "d. studying"], correct: 2, difficulty: "medium" }
+        ];
+
+        let playerPositions = { Cat: 1, Mouse: 1 };
+        let playerNames = ["Cat", "Mouse"];
+        let playerIcons = { Cat: '🐱', Mouse: '🐭' };
+        let activePlayerIndex = 0; 
+        const totalSquares = 30;
+        let currentQuestion = {};
+
+        function startGame(firstPlayer, secondPlayer) {
+            playerNames = [firstPlayer, secondPlayer];
+            activePlayerIndex = 0;
+
+            document.getElementById('setup-box').style.display = 'none';
+            document.getElementById('game-layout').style.display = 'flex';
+
+            createBoard();
+            loadQuestion();
+        }
+
+        function createBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            for (let i = 1; i <= totalSquares; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.id = `cell-${i}`;
+                
+                if (ladders[i]) {
+                    cell.classList.add('has-ladder');
+                    cell.innerHTML = `<span class="board-badge badge-ladder">🪜 صعود لـ ${ladders[i]}</span>`;
+                } else if (snakes[i]) {
+                    cell.classList.add('has-snake');
+                    cell.innerHTML = `<span class="board-badge badge-snake">🐍 هبوط لـ ${snakes[i]}</span>`;
+                } else {
+                    cell.innerHTML = `<span style="margin-bottom: auto; margin-top:2px; color:#cbd5e1; font-size:0.85rem;">•</span>`;
+                }
+                
+                const tokensCont = document.createElement('div');
+                tokensCont.className = 'tokens-container';
+                tokensCont.id = `tokens-${i}`;
+                tokensCont.innerHTML = `<span style="position:absolute; left:8px; bottom:3px; font-size:0.95rem; color:#94a3b8; font-weight:bold;">${i}</span>`;
+                cell.appendChild(tokensCont);
+
+                board.appendChild(cell);
+            }
+            updatePlayerPosition();
+        }
+
+        function updatePlayerPosition() {
+            for (let i = 1; i <= totalSquares; i++) {
+                const cont = document.getElementById(`tokens-${i}`);
+                if (cont) {
+                    const tokens = cont.querySelectorAll('.player-token');
+                    tokens.forEach(t => t.remove());
+                }
+            }
+
+            const catPos = playerPositions['Cat'];
+            const catCont = document.getElementById(`tokens-${catPos}`);
+            if (catCont) {
+                const catToken = document.createElement('span');
+                catToken.className = 'player-token';
+                catToken.innerText = playerIcons['Cat'];
+                catCont.appendChild(catToken);
+            }
+
+            const mousePos = playerPositions['Mouse'];
+            const mouseCont = document.getElementById(`tokens-${mousePos}`);
+            if (mouseCont) {
+                const mouseToken = document.createElement('span');
+                mouseToken.className = 'player-token';
+                mouseToken.innerText = playerIcons['Mouse'];
+                mouseCont.appendChild(mouseToken);
+            }
+
+            document.getElementById('p1-square').innerText = playerPositions['Cat'];
+            document.getElementById('p2-square').innerText = playerPositions['Mouse'];
+
+            const activeName = playerNames[activePlayerIndex];
+            const turnTitle = document.getElementById('turn-title');
+            turnTitle.innerText = `دور: ${activeName} ${playerIcons[activeName]}`;
+            
+            if (activeName === 'Cat') {
+                turnTitle.style.borderColor = "var(--cat-color)";
+                turnTitle.style.backgroundColor = "#fff7ed";
+                turnTitle.style.color = "var(--cat-color)";
+            } else {
+                turnTitle.style.borderColor = "var(--mouse-color)";
+                turnTitle.style.backgroundColor = "#f5f3ff";
+                turnTitle.style.color = "var(--mouse-color)";
+            }
+        }
+
+        function loadQuestion() {
+            const randomIndex = Math.floor(Math.random() * questionsPool.length);
+            currentQuestion = questionsPool[randomIndex];
+
+            const diffArea = document.getElementById('difficulty-area');
+            if(currentQuestion.difficulty === 'easy') {
+                diffArea.innerHTML = `<span class="difficulty-badge easy">سؤال سهل (خطوة واحدة ±1)</span>`;
+            } else if(currentQuestion.difficulty === 'medium') {
+                diffArea.innerHTML = `<span class="difficulty-badge medium">سؤال متوسط (خطوتان ±2)</span>`;
+            } else {
+                diffArea.innerHTML = `<span class="difficulty-badge hard">سؤال صعب (3 خطوات ±3)</span>`;
+            }
+
+            document.getElementById('question-text').innerText = currentQuestion.q;
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = option;
+                btn.onclick = () => checkAnswer(index);
+                optionsList.appendChild(btn);
+            });
+
+            document.getElementById('feedback-box').style.display = 'none';
+        }
+
+        function checkAnswer(selectedIndex) {
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.style.display = 'block';
+            
+            document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+            let steps = 1;
+            if (currentQuestion.difficulty === 'medium') steps = 2;
+            if (currentQuestion.difficulty === 'hard') steps = 3;
+
+            const activeName = playerNames[activePlayerIndex];
+            let moveMessage = "";
+
+            if (selectedIndex === currentQuestion.correct) {
+                feedbackBox.style.backgroundColor = '#d1fae5';
+                feedbackBox.style.color = '#065f46';
+                feedbackBox.style.border = '2px solid #10b981';
+                moveMessage = `إجابة رائعة وصحيحة يا ${activeName} ${playerIcons[activeName]}! 👏 تقدمت (${steps}) خطوة.`;
+                playerPositions[activeName] += steps;
+            } else {
+                feedbackBox.style.backgroundColor = '#fee2e2';
+                feedbackBox.style.color = '#991b1b';
+                feedbackBox.style.border = '2px solid #ef4444';
+                const correctText = currentQuestion.options[currentQuestion.correct];
+                moveMessage = `إجابة خاطئة يا ${activeName} ${playerIcons[activeName]}! ❌ الإجابة الصحيحة هي (${correctText})، تراجعت (${steps}) خطوة.`;
+                playerPositions[activeName] -= steps;
+            }
+
+            if (playerPositions[activeName] < 1) playerPositions[activeName] = 1;
+            if (playerPositions[activeName] > totalSquares) playerPositions[activeName] = totalSquares;
+
+            let extraActionMessage = "";
+            let currentPos = playerPositions[activeName];
+            
+            if (ladders[currentPos]) {
+                playerPositions[activeName] = ladders[currentPos];
+                extraActionMessage = `<br>🪜 حظ ممتاز! لقد تسلقت السلم سريعاً لـ المربع ${ladders[currentPos]}! 🚀`;
+            } else if (snakes[currentPos]) {
+                playerPositions[activeName] = snakes[currentPos];
+                extraActionMessage = `<br>🐍 احذر! لقد لدغك الثعبان وهبطت للخلف إلى المربع ${snakes[currentPos]}! 😅`;
+            }
+
+            feedbackBox.innerHTML = moveMessage + extraActionMessage;
+            updatePlayerPosition();
+
+            if (playerPositions[activeName] >= totalSquares) {
+                setTimeout(endGame, 2500);
+                return;
+            }
+
+            activePlayerIndex = activePlayerIndex === 0 ? 1 : 0;
+
+            setTimeout(() => {
+                updatePlayerPosition();
+                loadQuestion();
+            }, 3500);
+        }
+
+        function endGame() {
+            const winnerName = playerNames[activePlayerIndex];
+            document.getElementById('game-layout').style.display = 'none';
+            document.getElementById('win-box').style.display = 'block';
+            document.getElementById('winner-text').innerText = `🏆 الفائز البطل هو: ${winnerName} ${playerIcons[winnerName]} 🏆`;
+        }
+
+        function resetGame() {
+            playerPositions = { Cat: 1, Mouse: 1 };
+            activePlayerIndex = 0;
+            document.getElementById('win-box').style.display = 'none';
+            document.getElementById('setup-box').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
